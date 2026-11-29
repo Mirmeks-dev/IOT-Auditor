@@ -42,6 +42,7 @@ iot_auditor/
 │   └── templates/
 │       └── report_template.html
 ├── tests/                    # pytest
+├── LICENSE                   # MIT
 ├── pyproject.toml
 ├── MANIFEST.in
 ├── requirements.txt
@@ -54,7 +55,30 @@ iot_auditor/
 
 ## 3. Установка
 
-### 3.1. Windows 11 (pipx)
+### 3.1. Установка прямо из GitHub
+
+Самый быстрый способ — установить пакет напрямую из публичного репозитория, без клонирования:
+
+```powershell
+pipx install git+https://github.com/Mirmeks-dev/IOT-Auditor.git
+localauditor --version
+```
+
+Если нужен исходный код для разработки:
+
+```powershell
+git clone https://github.com/Mirmeks-dev/IOT-Auditor.git
+cd IOT-Auditor
+pipx install .
+```
+
+Обновление установленной версии:
+
+```powershell
+pipx reinstall localauditor
+```
+
+### 3.2. Windows 11 (pipx)
 
 1. Установите **Python 3.11+** (проверка: `py --version`).
 2. Установите `pipx` и добавьте его в PATH:
@@ -76,7 +100,7 @@ localauditor --version
 * **Npcap** — для ARP-сканирования через Scapy: [npcap.com](https://npcap.com/#download) (при установке включите *"Install Npcap in WinPcap API-compatible Mode"*). Без Npcap программа использует системную таблицу `arp -a` и mDNS.
 * **Nmap** — для расширенного определения сервисов: [nmap.org](https://nmap.org/download.html), добавьте каталог Nmap в `PATH`. Без Nmap используется встроенный AsyncIO-сканер.
 
-### 3.2. Kali Linux / Ubuntu / Debian (pipx)
+### 3.3. Kali Linux / Ubuntu / Debian (pipx)
 
 ```bash
 sudo apt update
@@ -93,7 +117,7 @@ localauditor --version
 
 Если `pipx` не найден, используйте `python3 -m pipx ...`. Пакеты `nmap` и `libpcap-dev` опциональны, но рекомендуются для полной функциональности; без них работают AsyncIO-сканер и системная таблица ARP.
 
-### 3.3. Обновление и удаление
+### 3.4. Обновление и удаление
 
 ```bash
 pipx reinstall localauditor   # переустановить после изменения исходников
@@ -102,7 +126,7 @@ pipx uninstall localauditor   # удалить программу
 
 `pipx` создаёт изолированное окружение и не конфликтует с системным Python. Папку проекта после установки можно перемещать — глобальная команда продолжит работать.
 
-### 3.4. Установка для разработки (по желанию)
+### 3.5. Установка для разработки (по желанию)
 
 ```bash
 python -m venv .venv
@@ -234,5 +258,7 @@ pytest -v tests/
 ---
 
 ## 8. Лицензия и правила ответственного использования
+
+Проект распространяется под лицензией **MIT** — см. файл [LICENSE](LICENSE). Вы можете использовать, изменять и распространять код при сохранении текста лицензии и уведомления об авторских правах.
 
 Программа создана исключительно в образовательных целях для повышения защищённости домашних сетей и обучения специалистов по информационной безопасности. Аудит разрешён только в собственных авторизованных сетях.

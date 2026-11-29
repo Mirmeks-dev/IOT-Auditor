@@ -1,9 +1,14 @@
 """Cross-platform tests for system ARP table parsers."""
 
+import asyncio
 import ipaddress
+from io import StringIO
+
+from rich.console import Console
 
 from iot_auditor.discovery import (
     DeviceDiscoverer,
+    _scapy_fallback_message,
     parse_ip_neigh,
     parse_proc_net_arp,
     parse_windows_arp,
@@ -81,3 +86,48 @@ def test_system_arp_table_filters_by_requested_network(monkeypatch):
     devices = discoverer.scan_system_arp_table(ipaddress.ip_network("192.168.1.0/24"))
 
     assert [device.ip for device in devices] == ["192.168.1.1"]
+
+
+def test_scapy_fallback_message_suggests_npcap_on_windows(monkeypatch):
+    monkeypatch.setattr("iot_auditor.discovery.platform.system", lambda: "Windows")
+    error = RuntimeError(
+        "Sniffing and sending packets is not available at layer 2: "
+        "winpcap is not installed."
+    )
+
+    message = _scapy_fallback_message(error)
+
+    assert "Npcap" in message
+    assert "npcap.com" in message
+    assert "WinPcap API-compatible Mode" in message
+
+
+def test_scapy_fallback_message_suggests_cap_net_raw_on_linux(monkeypatch):
+    monkeypatch.setattr("iot_auditor.discovery.platform.system", lambda: "Linux")
+
+    message = _scapy_fallback_message(PermissionError("Operation not permitted"))
+
+    assert "CAP_NET_RAW" in message
+    assert "sudo" in message
+
+
+def test_scapy_warning_is_shown_only_once(monkeypatch):
+    monkeypatch.setattr(DeviceDiscoverer, "_scapy_warning_shown", False)
+    output = StringIO()
+    discoverer = DeviceDiscoverer(console=Console(file=output, force_terminal=False))
+
+    def fail_arp(*args, **kwargs):
+        raise RuntimeError("winpcap is not installed")
+
+    async def no_mdns(timeout):
+        return {}
+
+    monkeypatch.setattr(discoverer, "scan_arp_scapy", fail_arp)
+    monkeypatch.setattr(discoverer, "scan_system_arp_table", lambda network: [])
+    monkeypatch.setattr(discoverer, "discover_mdns_services", no_mdns)
+    monkeypatch.setattr("iot_auditor.discovery.platform.system", lambda: "Windows")
+
+    asyncio.run(discoverer.discover("192.168.1.0/24", timeout=0.01))
+    asyncio.run(discoverer.discover("192.168.1.0/24", timeout=0.01))
+
+    assert output.getvalue().count("npcap.com") == 1

@@ -8,6 +8,7 @@ Supports graceful degradation:
 
 import asyncio
 import ipaddress
+import logging
 import platform
 import re
 import socket
@@ -70,6 +71,36 @@ def _is_usable_mac(mac: str) -> bool:
         return False
 
 
+def _scapy_fallback_message(error: Exception) -> str:
+    """Build an actionable Rich message for a failed Scapy ARP scan."""
+    details = str(error).lower()
+
+    if platform.system() == "Windows" and (
+        "winpcap" in details or "npcap" in details
+    ):
+        return (
+            "[yellow]⚠️ Scapy ARP недоступен: не установлен Npcap. "
+            "Активное ARP-сканирование отключено — использую системную "
+            "ARP-таблицу и mDNS. Установите Npcap: https://npcap.com/#download "
+            "(при установке оставьте включённым «WinPcap API-compatible Mode»).[/yellow]"
+        )
+
+    if platform.system() == "Linux" and any(
+        marker in details
+        for marker in ("permission", "operation not permitted", "errno 1", "errno 13")
+    ):
+        return (
+            "[yellow]⚠️ Scapy ARP недоступен: нет прав на raw-сокет. "
+            "Использую системную ARP-таблицу и mDNS. Для активного "
+            "ARP-сканирования запустите с sudo или выдайте CAP_NET_RAW.[/yellow]"
+        )
+
+    return (
+        f"[yellow]⚠️ Scapy ARP недоступен ({type(error).__name__}). "
+        "Переключение на чтение системной таблицы ARP и mDNS...[/yellow]"
+    )
+
+
 def parse_windows_arp(output: str) -> List[Tuple[str, str]]:
     """Parse ``arp -a`` output from Windows (English or Russian locale).
 
@@ -127,6 +158,8 @@ def parse_ip_neigh(output: str) -> List[Tuple[str, str]]:
 class DeviceDiscoverer:
     """Discovers active IoT devices on a local subnet using multi-layered discovery."""
 
+    _scapy_warning_shown = False
+
     def __init__(self, console: Optional[Console] = None):
         self.console = console or Console()
         self._mac_lookup = None
@@ -170,6 +203,9 @@ class DeviceDiscoverer:
         
         Raises Exception if raw sockets / Npcap are not available.
         """
+        # Scapy logs a cryptic "No libpcap provider available" warning when
+        # Npcap is missing; our fallback message below is more actionable.
+        logging.getLogger("scapy.loading").setLevel(logging.ERROR)
         from scapy.all import Ether, ARP, srp, conf  # type: ignore
 
         # Silence Scapy verbosity
@@ -305,10 +341,9 @@ class DeviceDiscoverer:
                 devices_map[d.ip] = d
             scapy_succeeded = True
         except Exception as e:
-            self.console.print(
-                f"[yellow]⚠️ Scapy ARP недоступен ({type(e).__name__}). "
-                "Переключение на чтение системной таблицы ARP и mDNS...[/yellow]"
-            )
+            if not self._scapy_warning_shown:
+                type(self)._scapy_warning_shown = True
+                self.console.print(_scapy_fallback_message(e))
 
         if not scapy_succeeded or len(devices_map) == 0:
             system_devs = await asyncio.to_thread(self.scan_system_arp_table, network)

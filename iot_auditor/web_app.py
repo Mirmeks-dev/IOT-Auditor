@@ -158,7 +158,7 @@ if mode == "🎯 Аудит устройства":
                 }
                 for p in report.ports
             ]
-            st.dataframe(ports_data, use_container_width=True)
+            st.dataframe(ports_data, width="stretch")
         else:
             st.info("Открытых портов не обнаружено.")
 
@@ -229,6 +229,6 @@ else:
                 }
                 for d in devices
             ]
-            st.dataframe(dev_table, use_container_width=True)
+            st.dataframe(dev_table, width="stretch")
         else:
             st.info("Активных устройств в данной подсети не обнаружено.")

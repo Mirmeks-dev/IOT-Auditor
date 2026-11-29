@@ -1,0 +1,4 @@
+include README.md
+include requirements.txt
+recursive-include iot_auditor/data *.json
+recursive-include iot_auditor/templates *.html

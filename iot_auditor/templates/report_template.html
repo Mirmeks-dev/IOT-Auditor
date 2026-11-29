@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Отчет аудита безопасности IoT: {{ report.target_ip }}</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --critical: #ef4444;
+      --high: #f97316;
+      --medium: #eab308;
+      --low: #3b82f6;
+      --info: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand h1 { font-size: 1.8rem; font-weight: 700; color: #fff; }
+    .brand p { color: var(--text-muted); font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.8rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-CRITICAL { background-color: var(--critical); color: #fff; }
+    .badge-HIGH { background-color: var(--high); color: #fff; }
+    .badge-MEDIUM { background-color: var(--medium); color: #000; }
+    .badge-LOW { background-color: var(--low); color: #fff; }
+    .badge-INFO { background-color: var(--info); color: #fff; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+    .card-value { font-size: 1.5rem; font-weight: 700; }
+    .score-circle {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .score-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    
+    h2 { font-size: 1.35rem; margin: 2rem 0 1rem; color: #fff; display: flex; align-items: center; gap: 0.5rem; }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.95rem;
+    }
+    th {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+
+    .vuln-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .vuln-item.CRITICAL { border-left-color: var(--critical); }
+    .vuln-item.HIGH { border-left-color: var(--high); }
+    .vuln-item.MEDIUM { border-left-color: var(--medium); }
+    .vuln-item.LOW { border-left-color: var(--low); }
+
+    .vuln-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .vuln-title { font-weight: 600; font-size: 1.1rem; }
+    .vuln-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .vuln-desc { color: #cbd5e1; font-size: 0.95rem; }
+
+    .rem-item {
+      background: #172554;
+      border: 1px solid #1e40af;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .rem-title { font-size: 1.05rem; font-weight: 600; color: #93c5fd; margin-bottom: 0.4rem; }
+    .rem-steps { margin-top: 0.75rem; padding-left: 1.25rem; }
+    .rem-steps li { margin-bottom: 0.35rem; color: #e2e8f0; font-size: 0.9rem; }
+
+    footer {
+      margin-top: 3rem;
+      border-top: 1px solid var(--card-border);
+      padding-top: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🛡️ Отчет аудита безопасности IoT-устройства</h1>
+        <p>Инструмент: localauditor | Режим: Оборонительный неинтрузивный аудит</p>
+      </div>
+      <div>
+        <span class="badge badge-{{ report.overall_risk.value }}">{{ report.overall_risk.value }} RISK</span>
+      </div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="card">
+        <div class="card-title">Индекс риска (Risk Score)</div>
+        <div class="score-circle">
+          <div class="score-number">{{ report.risk_score }}/100</div>
+          <div>
+            <span class="badge badge-{{ report.overall_risk.value }}">{{ report.overall_risk.value }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Сведения об устройстве</div>
+        <div style="font-size: 1.1rem; font-weight: 600;">{{ report.target_ip }}</div>
+        <div style="color: var(--text-muted); font-size: 0.9rem;">
+          {{ report.device.vendor or 'Вендор не определен' }}
+        </div>
+        <div style="color: var(--text-muted); font-size: 0.85rem;">
+          MAC: {{ report.device.mac or 'N/A' }} | Host: {{ report.device.hostname or 'N/A' }}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Параметры сканирования</div>
+        <div style="font-size: 0.95rem;"><strong>Движок:</strong> {{ report.scanner_engine }}</div>
+        <div style="color: var(--text-muted); font-size: 0.85rem;">Дата: {{ report.timestamp }}</div>
+        <div style="color: var(--text-muted); font-size: 0.85rem;">Открытых портов: {{ report.ports|length }}</div>
+        <div style="color: var(--text-muted); font-size: 0.85rem;">Уязвимостей: {{ report.vulnerabilities|length }}</div>
+      </div>
+    </div>
+
+    <h2>🔌 Открытые порты и сервисы ({{ report.ports|length }})</h2>
+    {% if report.ports %}
+    <table>
+      <thead>
+        <tr>
+          <th>Порт</th>
+          <th>Протокол</th>
+          <th>Служба</th>
+          <th>Версия / Продукт</th>
+          <th>Баннер сервиса</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in report.ports %}
+        <tr>
+          <td><strong>{{ p.port }}</strong></td>
+          <td>{{ p.protocol }}</td>
+          <td>{{ p.service_name }}</td>
+          <td>{{ p.product }} {{ p.version }}</td>
+          <td style="font-family: monospace; font-size: 0.85rem;">{{ p.banner or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--text-muted);">Открытых портов умного дома не обнаружено.</p>
+    {% endif %}
+
+    <h2>⚠️ Обнаруженные проблемы безопасности ({{ report.vulnerabilities|length }})</h2>
+    {% if report.vulnerabilities %}
+      {% for v in report.vulnerabilities %}
+      <div class="vuln-item {{ v.severity.value }}">
+        <div class="vuln-header">
+          <div class="vuln-title">{{ v.title }}</div>
+          <span class="badge badge-{{ v.severity.value }}">{{ v.severity.value }} (CVSS {{ v.cvss_score }})</span>
+        </div>
+        <div class="vuln-meta">
+          ID: {{ v.id }} | Порт: {{ v.affected_port or 'N/A' }} | Источник: {{ v.source }}
+        </div>
+        <div class="vuln-desc">{{ v.description }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="card" style="border-left: 4px solid var(--info);">
+      <p style="color: var(--info); font-weight: 600;">Уязвимостей и критических конфигурационных рисков не выявлено.</p>
+    </div>
+    {% endif %}
+
+    <h2>🛠️ Пошаговые рекомендации по защите (Remediation)</h2>
+    {% if report.remediations %}
+      {% for r in report.remediations %}
+      <div class="rem-item">
+        <div class="rem-title">🔧 [{{ r.category }}] {{ r.title }}</div>
+        <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.5rem;">
+          Уровень важности: <strong style="color: #fff;">{{ r.severity.value }}</strong>
+        </div>
+        <p style="font-size: 0.95rem; color: #cbd5e1;">{{ r.risk_description }}</p>
+        <ul class="rem-steps">
+          {% for step in r.action_steps %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    {% else %}
+    <p style="color: var(--text-muted);">Дополнительных рекомендаций нет.</p>
+    {% endif %}
+
+    <footer>
+      <p>Отчет сгенерирован автоматически оборонительным аудитором <strong>localauditor</strong>.</p>
+      <p>Только для санкционированного использования в соответствии со стандартами информационной безопасности.</p>
+    </footer>
+  </div>
+</body>
+</html>

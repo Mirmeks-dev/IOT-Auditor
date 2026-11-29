@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "localauditor"
+version = "1.0.0"
+description = "IoT Local Network Security Auditor for defensive cybersecurity assessments"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Security Auditor Team" }
+]
+dependencies = [
+    "pydantic>=2.7.0",
+    "scapy>=2.5.0",
+    "zeroconf>=0.132.0",
+    "mac-vendor-lookup>=0.1.12",
+    "python-nmap>=0.7.1",
+    "cryptography>=42.0.0",
+    "httpx>=0.27.0",
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "jinja2>=3.1.3",
+    "streamlit>=1.35.0",
+]
+
+[project.scripts]
+localauditor = "iot_auditor.cli:app"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["iot_auditor*"]
+
+[tool.setuptools.package-data]
+iot_auditor = [
+    "data/*.json",
+    "templates/*.html",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+python_files = ["test_*.py"]

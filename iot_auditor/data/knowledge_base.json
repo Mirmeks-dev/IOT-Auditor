@@ -1,0 +1,155 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-11-20",
+  "description": "База знаний типовых рисков, небезопасных протоколов и сигнатур сервисов IoT-устройств",
+  "risky_ports": {
+    "21": {
+      "service": "FTP",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Незащищенная служба передачи файлов (FTP)",
+      "description": "Протокол FTP передает логины, пароли и данные в открытом незашифрованном виде. Злоумышленник в локальной сети может перехватить учетные данные через ARP spoofing / MiTM.",
+      "remediation_id": "REM-FTP-DISABLE"
+    },
+    "23": {
+      "service": "Telnet",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Критически небезопасный удаленный доступ (Telnet)",
+      "description": "Служба Telnet передает весь трафик, включая пароли администратора, в открытом виде. Устройства умного дома с открытым Telnet являются главной целью ботнетов (Mirai, Gafgyt) и часто содержат заводские пароли по умолчанию.",
+      "remediation_id": "REM-TELNET-DISABLE"
+    },
+    "53": {
+      "service": "DNS",
+      "severity": "LOW",
+      "cvss": 3.5,
+      "title": "Открытый локальный DNS-сервис",
+      "description": "На устройстве открыт DNS-порт. Если устройство выполняет роль DNS-релея без должной фильтрации, возможны атаки DNS Cache Poisoning или DNS Rebinding на IoT-устройства.",
+      "remediation_id": "REM-DNS-HARDENING"
+    },
+    "80": {
+      "service": "HTTP",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Незашифрованная веб-панель управления (HTTP)",
+      "description": "Веб-интерфейс устройства работает по незашифрованному протоколу HTTP (порт 80). Сессионные cookie, токены и пароли передаются в открытом виде и могут быть перехвачены в домашней Wi-Fi сети.",
+      "remediation_id": "REM-HTTP-TLS"
+    },
+    "554": {
+      "service": "RTSP",
+      "severity": "HIGH",
+      "cvss": 8.2,
+      "title": "Открытый медиапоток RTSP (IP-камера / Домофон)",
+      "description": "Обнаружен открытый порт RTSP, используемый для трансляции аудио/видео. Во многих умных камерах RTSP-поток не требует авторизации или использует базовую авторизацию в открытом виде, что позволяет посторонним просматривать видео.",
+      "remediation_id": "REM-RTSP-SECURE"
+    },
+    "1883": {
+      "service": "MQTT",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Незащищенный брокер сообщений MQTT без TLS",
+      "description": "Порт 1883 используется для обмена сообщениями и командами между датчиками и хабом умного дома. Без шифрования TLS злоумышленник может прослушивать телеметрию (датчики движения, замки) и подделывать управляющие команды.",
+      "remediation_id": "REM-MQTT-TLS"
+    },
+    "1900": {
+      "service": "UPnP / SSDP",
+      "severity": "HIGH",
+      "cvss": 7.8,
+      "title": "Открытая служба UPnP (Universal Plug and Play)",
+      "description": "Служба UPnP позволяет устройствам автоматически пробрасывать порты на роутере во внешнюю сеть Интернет (NAT traversal), что часто приводит к случайному открытию закрытых камер и сервисов всему миру.",
+      "remediation_id": "REM-UPNP-DISABLE"
+    },
+    "5000": {
+      "service": "UPnP / Dev Server",
+      "severity": "MEDIUM",
+      "cvss": 5.0,
+      "title": "Открытый веб-сервис или интерфейс отладки (Port 5000)",
+      "description": "Порт 5000 часто используется встроенными UPnP-серверами, панелями NAS (Synology) или тестовыми Flask/Node.js серверами без аутентификации.",
+      "remediation_id": "REM-DEV-PORT"
+    },
+    "5555": {
+      "service": "ADB",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Открытый порт отладки Android Debug Bridge (ADB)",
+      "description": "Обнаружен открытый порт ADB. На многих Smart TV и ТВ-приставках включенный сетевой ADB позволяет получить полный root-доступ и удаленное выполнение команд без какого-либо подтверждения владельца.",
+      "remediation_id": "REM-ADB-DISABLE"
+    },
+    "5683": {
+      "service": "CoAP",
+      "severity": "MEDIUM",
+      "cvss": 5.5,
+      "title": "Служба CoAP без шифрования DTLS",
+      "description": "Constrained Application Protocol (CoAP) на порту 5683 работает поверх незашифрованного UDP, что делает IoT-устройство уязвимым к подмене команд и атакам амплификации.",
+      "remediation_id": "REM-COAP-DTLS"
+    },
+    "6668": {
+      "service": "Tuya Local",
+      "severity": "MEDIUM",
+      "cvss": 5.0,
+      "title": "Локальный интерфейс устройств Tuya / Smart Life",
+      "description": "Обнаружен открытый порт локального протокола Tuya. При использовании устаревших версий протокола 3.1 ключ шифрования локального обмена (localKey) может быть скомпрометирован.",
+      "remediation_id": "REM-TUYA-ISOLATION"
+    },
+    "8080": {
+      "service": "HTTP-Proxy / Alt-HTTP",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Альтернативный незашифрованный веб-интерфейс (Port 8080)",
+      "description": "Веб-интерфейс или API устройства работает без SSL/TLS шифрования на альтернативном порту 8080.",
+      "remediation_id": "REM-HTTP-TLS"
+    },
+    "55443": {
+      "service": "Xiaomi Yeelight Local",
+      "severity": "MEDIUM",
+      "cvss": 5.0,
+      "title": "Режим локального управления лампами Xiaomi Yeelight",
+      "description": "Включен режим разработчика / Local Control, позволяющий отправлять команды включения/выключения и изменения цвета в открытом JSON-виде по локальной сети без пароля.",
+      "remediation_id": "REM-YEELIGHT-ISOLATE"
+    }
+  },
+  "service_signatures": [
+    {
+      "pattern": "boa",
+      "title": "Устаревший и уязвимый веб-сервер Boa",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "description": "Сервер Boa заброшен разработчиками и содержит множество известных уязвимостей переполнения буфера и обхода каталогов (Directory Traversal)."
+    },
+    {
+      "pattern": "goahead",
+      "title": "Встроенный веб-сервер GoAhead",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "description": "Встроенные веб-серверы GoAhead часто фигурируют в уязвимостях удаленного исполнения кода (RCE, например CVE-2017-17562) из-за некорректной обработки переменных CGI."
+    },
+    {
+      "pattern": "dropbear",
+      "title": "Dropbear SSH сервер",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен облегченный SSH-демон Dropbear. Рекомендуется проверить актуальность версии прошивки."
+    },
+    {
+      "pattern": "busybox",
+      "title": "Окружение BusyBox / Встроенный Linux",
+      "severity": "MEDIUM",
+      "cvss": 5.0,
+      "description": "Устройство работает под управлением урезанного дистрибутива BusyBox. Обратите внимание на доступность встроенных сервисов (telnetd, httpd)."
+    },
+    {
+      "pattern": "hikvision",
+      "title": "Сетевая камера Hikvision / OEM",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "Обнаружена веб-служба IP-камеры. Обязательно проверьте наличие обновлений прошивки для предотвращения эксплуатации уязвимостей авторизации."
+    },
+    {
+      "pattern": "dahua",
+      "title": "Сетевая камера Dahua / OEM",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "Обнаружена веб-служба Dahua. Убедитесь в смене заводских учетных данных и актуальности версии ПО."
+    }
+  ]
+}

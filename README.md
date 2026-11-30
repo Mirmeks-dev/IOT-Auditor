@@ -38,7 +38,11 @@ iot_auditor/
 │   ├── validator.py          # проверка RFC 1918 / Loopback
 │   ├── web_app.py            # Streamlit-дашборд
 │   ├── data/
-│   │   └── knowledge_base.json
+│   │   ├── ports.json        # профили портов и метаданные сервисов
+│   │   ├── brands.json       # офлайн-таблица OUI производителей
+│   │   ├── mdns_services.json # типы mDNS/DNS-SD сервисов
+│   │   ├── knowledge_base.json # риски портов и сигнатуры сервисов
+│   │   └── remediation.json  # пошаговые рекомендации
 │   └── templates/
 │       └── report_template.html
 ├── tests/                    # pytest
@@ -50,6 +54,22 @@ iot_auditor/
 ```
 
 `data/` и `templates/` находятся **внутри пакета** и объявлены как package data. Благодаря этому они доступны после `pipx install`, а не только при запуске из исходников.
+
+### 2.1. Редактируемые каталоги данных
+
+Все данные программы вынесены в `iot_auditor/data/` в JSON. Файлы загружаются через `importlib.resources`, поэтому правки работают и в исходниках, и после установки wheel. После изменения данных переустановите пакет: `pipx reinstall localauditor`.
+
+| Файл | Содержимое |
+|---|---|
+| `ports.json` | Профили портов (`smart_home`, `critical`, `cameras`, `hubs`, `media`, `home_server`, `network`), метаданные сервисов, признаки `tls` и тип активного зонда (`http`, `rtsp`). |
+| `brands.json` | 102 бренда и 2273 префикса OUI для офлайн-распознавания производителей. Один префикс принадлежит только одному бренду. |
+| `mdns_services.json` | 70 типов mDNS/DNS-SD сервисов с понятными подписями (HomeKit, Matter, Google Cast, ESPHome, ONVIF и др.). |
+| `knowledge_base.json` | 61 рискованный порт и 65 сигнатур встроенных веб-серверов/прошивок. Каждая запись ссылается на `remediation_id`. |
+| `remediation.json` | 41 пошаговая рекомендация по защите. ID из базы знаний обязаны существовать в этом файле. |
+
+Стандартный профиль `smart_home` содержит **72 порта**: от классических Telnet/FTP/SMB и RTSP-камер до MQTT, Home Assistant, Docker API, Redis, NAS и фирменных портов Hikvision/Dahua/XMEye. Профили `cameras`, `hubs`, `media`, `home_server` и `network` позволяют сканировать только нужный сегмент.
+
+> Некоторые записи (`UPnP/1900`, `CoAP/5683`, `TFTP/69`, `SNMP/161`) стандартно работают по UDP. Сканер выполняет только TCP-подключения, поэтому такие порты отмечены в `ports.json` полем `note` и проверяются по TCP для совместимости.
 
 ---
 
@@ -150,7 +170,7 @@ localauditor --version
 
 ### 1. Поиск устройств в локальной сети (`discover`)
 
-Обнаруживает активные устройства, определяет MAC-адреса, производителей (Espressif, Xiaomi, TP-Link, Tuya и др.) и mDNS-сервисы (HomeKit, Matter, Google Cast, ESPHome):
+Обнаруживает активные устройства, определяет MAC-адреса, производителей (более 100 брендов: Philips Hue, Espressif, Xiaomi, Aqara, Tuya, TP-Link, Shelly, Hikvision, Dahua, Sonos, Raspberry Pi и др.) и mDNS-сервисы (70 типов: HomeKit, Matter, Google Cast, ESPHome, ONVIF, Home Assistant и др.):
 
 ```bash
 localauditor discover --network 192.168.1.0/24
@@ -176,6 +196,13 @@ localauditor audit 192.168.1.50 --html report.html --json report.json
 ```bash
 localauditor audit 192.168.1.50 --cve
 localauditor audit 192.168.1.50 --cve --nvd-key "ВАШ_NVD_API_KEY"
+```
+
+Выбор профиля портов из `data/ports.json` (по умолчанию `smart_home`, 72 порта):
+```bash
+localauditor audit 192.168.1.50 --profile cameras
+localauditor audit 192.168.1.50 --profile home_server
+localauditor audit 192.168.1.50 --ports 80,443,554,1883,8123
 ```
 
 Принудительный запуск встроенного AsyncIO-сканера (без Nmap):
@@ -215,6 +242,7 @@ localauditor --web --web-headless          # не открывать брауз�
 
 В дашборде можно:
 * в один клик запускать аудит любого адреса в RFC 1918;
+* выбирать профиль портов (список и количество портов формируются из `ports.json`);
 * просматривать карточки обнаруженных рисков и бейджи уязвимостей;
 * изучать пошаговый чеклист устранения угроз;
 * скачивать автономный HTML-отчёт.
@@ -245,10 +273,11 @@ localauditor --web --web-headless          # не открывать брауз�
 pytest -v tests/
 ```
 
-51 тест проверяет:
+66 тестов проверяют:
 * строгую фильтрацию недопустимых внешних IP, подсетей и доменов;
 * работу AsyncIO-сканера и захвата баннеров;
 * сопоставление портов и сервисов с `knowledge_base.json`;
+* целостность всех JSON-каталогов: профили, OUI без дублей, mDNS, ссылки `remediation_id`;
 * расчёт индекса риска (Risk Score);
 * формирование рекомендаций по защите;
 * загрузку bundled-ресурсов после установки;

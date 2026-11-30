@@ -30,6 +30,7 @@ from iot_auditor.models import (
     Vulnerability,
 )
 from iot_auditor.resources import data_path
+from iot_auditor.scanner import TLS_PORTS
 
 
 def load_knowledge_base() -> Dict[str, Any]:
@@ -101,7 +102,7 @@ class SecurityAnalyzer:
                             cvss_score=float(sig.get("cvss", 5.0)),
                             source="local_kb",
                             affected_port=p.port,
-                            remediation_id=f"REM-SIG-{pattern.upper()}",
+                            remediation_id=sig.get("remediation_id"),
                         )
                     )
 
@@ -204,7 +205,7 @@ class SecurityAnalyzer:
 
     async def inspect_http_headers(self, target_ip: str, port: int) -> Tuple[HTTPHeaderCheck, List[Vulnerability]]:
         """Inspect HTTP/HTTPS response headers for security best practices."""
-        is_ssl = port in (443, 8443)
+        is_ssl = port in TLS_PORTS
         scheme = "https" if is_ssl else "http"
         url = f"{scheme}://{target_ip}:{port}/"
         check = HTTPHeaderCheck(port=port, url=url)

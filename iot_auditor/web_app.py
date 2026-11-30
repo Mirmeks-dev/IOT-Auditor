@@ -12,7 +12,13 @@ from iot_auditor.discovery import DeviceDiscoverer
 from iot_auditor.models import AuditReport, Device
 from iot_auditor.remediation import get_remediations_for_vulnerabilities
 from iot_auditor.reporter import ReportGenerator
-from iot_auditor.scanner import SMART_HOME_PORTS, PortScanner
+from iot_auditor.scanner import (
+    HTTP_PORTS,
+    PORT_PROFILES,
+    TLS_PORTS,
+    PortScanner,
+    get_profile_ports,
+)
 from iot_auditor.validator import (
     SecurityScopeViolationError,
     validate_target_ip,
@@ -24,6 +30,17 @@ st.set_page_config(
     page_icon="🛡️",
     layout="wide",
 )
+
+def _ports_label(count: int) -> str:
+    """Return a Russian label with the correct plural form for the port count."""
+    if count % 10 == 1 and count % 100 != 11:
+        word = "порт"
+    elif 2 <= count % 10 <= 4 and not 12 <= count % 100 <= 14:
+        word = "порта"
+    else:
+        word = "портов"
+    return f"{count} {word}"
+
 
 st.title("🛡️ IoT Local Network Security Auditor")
 st.caption("Оборонительный неинтрузивный аудит безопасности устройств умного дома в локальной сети")
@@ -44,13 +61,19 @@ if mode == "🎯 Аудит устройства":
     with col1:
         target_ip = st.text_input("IP-адрес целевого устройства:", value="127.0.0.1", help="Только приватный IP-адрес RFC 1918")
     with col2:
+        profile_choices = {
+            f"{meta.get('label', key)} ({_ports_label(len(meta.get('ports', [])))})": key
+            for key, meta in PORT_PROFILES.items()
+        }
+        custom_label = "Пользовательский список"
         port_preset = st.selectbox(
             "Профиль портов:",
-            ["Стандартный умный дом (17 портов)", "Все критические (Telnet, FTP, MQTT, RTSP)", "Пользовательский список"],
+            [*profile_choices, custom_label],
+            help="Профили и их порты описаны в iot_auditor/data/ports.json.",
         )
 
     custom_ports_str = ""
-    if port_preset == "Пользовательский список":
+    if port_preset == custom_label:
         custom_ports_str = st.text_input("Порты через запятую:", value="21, 22, 23, 80, 443, 1883, 554, 8080")
 
     col_opt1, col_opt2, col_opt3 = st.columns(3)
@@ -70,16 +93,14 @@ if mode == "🎯 Аудит устройства":
             st.stop()
 
         # Ports selection
-        if port_preset == "Стандартный умный дом (17 портов)":
-            scan_ports = SMART_HOME_PORTS
-        elif port_preset == "Все критические (Telnet, FTP, MQTT, RTSP)":
-            scan_ports = [21, 22, 23, 80, 443, 554, 1883, 1900, 5555]
-        else:
+        if port_preset == custom_label:
             try:
                 scan_ports = [int(p.strip()) for p in custom_ports_str.split(",") if p.strip()]
             except ValueError:
                 st.error("Некорректный формат списка портов.")
                 st.stop()
+        else:
+            scan_ports = get_profile_ports(profile_choices[port_preset])
 
         progress_bar = st.progress(0, text="Инициализация сканирования...")
         scanner = PortScanner()
@@ -97,12 +118,12 @@ if mode == "🎯 Аудит устройства":
         http_results = []
 
         for p in open_ports:
-            if p.port in (443, 8443, 8883) or "ssl" in p.service_name.lower():
+            if p.port in TLS_PORTS or "ssl" in p.service_name.lower():
                 tls_res, tls_vulns = asyncio.run(analyzer.inspect_tls(target_ip, p.port))
                 tls_results.append(tls_res)
                 all_vulns.extend(tls_vulns)
 
-            if p.port in (80, 8080, 5000, 443, 8443) or "http" in p.service_name.lower():
+            if p.port in HTTP_PORTS or "http" in p.service_name.lower():
                 http_res, http_vulns = asyncio.run(analyzer.inspect_http_headers(target_ip, p.port))
                 http_results.append(http_res)
                 all_vulns.extend(http_vulns)

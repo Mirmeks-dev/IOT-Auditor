@@ -6,8 +6,10 @@ means the same code works from a source checkout and from a pipx-installed
 wheel on Windows and Linux.
 """
 
+import json
 from importlib.resources import files
 from pathlib import Path
+from typing import Any, Dict
 
 PACKAGE_NAME = "iot_auditor"
 
@@ -20,6 +22,16 @@ def resource_path(*parts: str) -> Path:
 def data_path(filename: str) -> Path:
     """Return the path of a file inside the bundled ``data/`` directory."""
     return resource_path("data", filename)
+
+
+def load_json_data(filename: str) -> Dict[str, Any]:
+    """Load and parse a JSON file from the bundled ``data/`` directory.
+
+    Keeping the loader here means every catalog (ports, brands, mDNS services,
+    remediations, knowledge base) uses the same source-checkout / wheel lookup.
+    """
+    with data_path(filename).open("r", encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def template_path(filename: str) -> Path:

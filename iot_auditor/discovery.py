@@ -19,42 +19,26 @@ from typing import Dict, List, Optional, Tuple
 from rich.console import Console
 
 from iot_auditor.models import Device
+from iot_auditor.resources import load_json_data
 from iot_auditor.validator import is_allowed_ip, validate_target_network
 
-# Offline OUI cache for popular smart home and IoT hardware vendors
-OFFLINE_MAC_VENDORS = {
-    "00:17:88": "Philips Lighting (Hue)",
-    "EC:B5:FA": "Philips Hue Bridge",
-    "24:0A:C4": "Espressif Inc (ESP32/ESP8266)",
-    "30:AE:A4": "Espressif Inc (ESP32)",
-    "84:F3:EB": "Espressif Inc (ESP8266)",
-    "D8:BF:C0": "Espressif Inc (ESP32)",
-    "A4:CF:12": "Espressif Inc (ESP8266)",
-    "50:02:91": "Tuya Smart Inc.",
-    "D8:1F:12": "Tuya Smart Inc.",
-    "10:D5:61": "Tuya Smart Inc.",
-    "7C:49:EB": "Xiaomi Communications",
-    "64:09:80": "Xiaomi Communications",
-    "04:CF:8C": "Xiaomi Communications",
-    "50:C7:BF": "TP-Link Corporation",
-    "70:4F:57": "TP-Link Corporation",
-    "B8:27:EB": "Raspberry Pi Foundation",
-    "DC:A6:32": "Raspberry Pi Foundation",
-    "E4:5F:01": "Raspberry Pi Foundation",
-    "28:CD:C1": "Raspberry Pi Trading",
-    "00:04:20": "Slim Devices (Logitech)",
-    "00:1E:C0": "Microchip Technology",
-    "00:0C:43": "Ralink Technology",
-    "F4:F5:DB": "Google Home / Nest",
-    "3C:5A:37": "Google Home / Nest",
-    "B4:E6:2D": "Amazon Technologies (Echo)",
-    "FC:65:DE": "Amazon Technologies (Echo/Ring)",
-    "44:65:0D": "Amazon Technologies (Fire TV)",
-    "00:24:E4": "Withings Smart Devices",
-    "BC:DD:C2": "Sonoff (Itead)",
-    "A4:C1:38": "Telink Semiconductor (BLE/Zigbee Hub)",
-    "AC:CF:23": "Hi-Flying Technology (Smart Plug)",
-    "00:11:32": "Synology Inc.",
+# Offline OUI cache for smart home, camera, networking and home-server vendors.
+# The table lives in iot_auditor/data/brands.json; one vendor may own many OUIs.
+BRANDS_DATA = load_json_data("brands.json")
+OFFLINE_MAC_VENDORS: Dict[str, str] = {
+    prefix.upper(): brand.get("vendor", brand.get("brand", "Unknown"))
+    for brand in BRANDS_DATA.get("brands", [])
+    for prefix in brand.get("prefixes", [])
+}
+
+# mDNS/DNS-SD service types and their human-readable labels.
+MDNS_DATA = load_json_data("mdns_services.json")
+MDNS_SERVICES: List[str] = [
+    service["type"] for service in MDNS_DATA.get("services", [])
+]
+MDNS_LABELS: Dict[str, str] = {
+    service["type"]: service.get("label", service["type"])
+    for service in MDNS_DATA.get("services", [])
 }
 
 
@@ -291,30 +275,20 @@ class DeviceDiscoverer:
 
         services_by_ip: Dict[str, List[str]] = {}
 
-        service_types = [
-            "_http._tcp.local.",
-            "_hap._tcp.local.",       # Apple HomeKit
-            "_googlecast._tcp.local.", # Google Cast / Nest
-            "_matter._tcp.local.",     # Matter protocol
-            "_matterc._tcp.local.",
-            "_esphomelib._tcp.local.", # ESPHome
-            "_airplay._tcp.local.",
-            "_sonos._tcp.local.",
-            "_spotify-connect._tcp.local.",
-            "_ipp._tcp.local.",        # Network printers
-        ]
+        service_types = MDNS_SERVICES
 
         def on_service_state_change(zeroconf: Zeroconf, service_type: str, name: str, state_change: ServiceStateChange) -> None:
             if state_change is ServiceStateChange.Added:
                 info = zeroconf.get_service_info(service_type, name)
                 if info and info.parsed_scoped_addresses():
+                    label = MDNS_LABELS.get(service_type, service_type.strip("."))
                     for addr in info.parsed_scoped_addresses():
                         if is_allowed_ip(addr):
-                            clean_svc = service_type.strip(".").replace("._tcp.local", "")
+                            entry = f"{label} ({name.split('.')[0]})"
                             if addr not in services_by_ip:
                                 services_by_ip[addr] = []
-                            if clean_svc not in services_by_ip[addr]:
-                                services_by_ip[addr].append(f"{clean_svc} ({name.split('.')[0]})")
+                            if entry not in services_by_ip[addr]:
+                                services_by_ip[addr].append(entry)
 
         zc = Zeroconf()
         try:

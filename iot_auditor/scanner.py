@@ -12,47 +12,42 @@ from typing import List, Optional, Set, Tuple
 from rich.console import Console
 
 from iot_auditor.models import PortScanResult
+from iot_auditor.resources import load_json_data
 from iot_auditor.validator import validate_target_ip
 
-# Standard smart home / IoT critical port profile
-SMART_HOME_PORTS = [
-    21,     # FTP
-    22,     # SSH
-    23,     # Telnet
-    53,     # DNS
-    80,     # HTTP Web UI
-    443,    # HTTPS Web UI
-    554,    # RTSP Video Stream
-    1883,   # MQTT Plaintext
-    1900,   # UPnP SSDP
-    5000,   # UPnP / Flask dev / Synology Web
-    5555,   # ADB (Android Debug Bridge on Smart TVs)
-    5683,   # CoAP
-    6668,   # Tuya Local API
-    8080,   # HTTP Alternate
-    8443,   # HTTPS Alternate
-    8883,   # MQTT TLS
-    55443,  # Xiaomi / Yeelight Local Control
-]
+# Port catalogs are edited in iot_auditor/data/ports.json.  The constants below
+# are derived views kept for backwards compatibility with the rest of the app.
+PORTS_DATA = load_json_data("ports.json")
+PORT_PROFILES: dict[str, dict] = PORTS_DATA.get("profiles", {})
+DEFAULT_PROFILE: str = PORTS_DATA.get("default_profile", "smart_home")
+PORT_SERVICES: dict[int, dict] = {
+    int(port): meta for port, meta in PORTS_DATA.get("services", {}).items()
+}
 
+
+def get_profile_ports(profile: str) -> list[int]:
+    """Return the validated port list of a named profile."""
+    if profile not in PORT_PROFILES:
+        raise KeyError(profile)
+    ports = [int(port) for port in PORT_PROFILES[profile].get("ports", [])]
+    return [port for port in ports if port in PORT_SERVICES]
+
+
+def profile_names() -> list[str]:
+    """Return the available port profile identifiers."""
+    return list(PORT_PROFILES)
+
+
+SMART_HOME_PORTS = get_profile_ports(DEFAULT_PROFILE)
 PORT_SERVICE_HINTS = {
-    21: "ftp",
-    22: "ssh",
-    23: "telnet",
-    53: "domain",
-    80: "http",
-    443: "https",
-    554: "rtsp",
-    1883: "mqtt",
-    1900: "upnp",
-    5000: "http/upnp",
-    5555: "adb",
-    5683: "coap",
-    6668: "tuya-local",
-    8080: "http-alt",
-    8443: "https-alt",
-    8883: "mqtt-tls",
-    55443: "yeelight",
+    port: meta.get("service", "unknown") for port, meta in PORT_SERVICES.items()
+}
+TLS_PORTS = {port for port, meta in PORT_SERVICES.items() if meta.get("tls")}
+HTTP_PORTS = {
+    port for port, meta in PORT_SERVICES.items() if meta.get("probe") == "http"
+}
+RTSP_PORTS = {
+    port for port, meta in PORT_SERVICES.items() if meta.get("probe") == "rtsp"
 }
 
 
@@ -144,8 +139,9 @@ class PortScanner:
         except (asyncio.TimeoutError, Exception):
             pass
 
-        # 2. HTTP Probing (for web ports)
-        if port in (80, 8080, 5000, 443, 8443):
+        # 2. HTTP Probing (only for plaintext web ports; TLS is inspected separately)
+        service = PORT_SERVICES.get(port, {})
+        if service.get("probe") == "http" and not service.get("tls"):
             try:
                 probe = (
                     f"HEAD / HTTP/1.0\r\n"
@@ -167,10 +163,10 @@ class PortScanner:
                 pass
 
         # 3. RTSP Probing
-        if port == 554:
+        if service.get("probe") == "rtsp":
             try:
                 probe = (
-                    f"OPTIONS rtsp://{ip}:554 RTSP/1.0\r\n"
+                    f"OPTIONS rtsp://{ip}:{port} RTSP/1.0\r\n"
                     f"CSeq: 1\r\n"
                     f"User-Agent: IoT-Auditor-Defensive/1.0\r\n\r\n"
                 )

@@ -16,7 +16,14 @@ from iot_auditor.discovery import DeviceDiscoverer
 from iot_auditor.models import AuditReport, Device
 from iot_auditor.remediation import get_remediations_for_vulnerabilities
 from iot_auditor.reporter import ReportGenerator, setup_console
-from iot_auditor.scanner import SMART_HOME_PORTS, PortScanner
+from iot_auditor.scanner import (
+    HTTP_PORTS,
+    SMART_HOME_PORTS,
+    TLS_PORTS,
+    PortScanner,
+    get_profile_ports,
+    profile_names,
+)
 from iot_auditor.validator import (
     SecurityScopeViolationError,
     print_legal_disclaimer,
@@ -183,7 +190,16 @@ def audit_cmd(
         None,
         "--ports",
         "-p",
-        help="Список портов через запятую (по умолчанию стандартный профиль умного дома).",
+        help="Список портов через запятую (переопределяет профиль).",
+    ),
+    profile: Optional[str] = typer.Option(
+        None,
+        "--profile",
+        help=(
+            "Профиль портов из data/ports.json: "
+            + ", ".join(profile_names())
+            + "."
+        ),
     ),
     force_async: bool = typer.Option(
         False,
@@ -227,8 +243,17 @@ def audit_cmd(
         console.print(f"[bold red]ОШИБКА ОБЛАСТИ БЕЗОПАСНОСТИ:[/bold red] {e}")
         raise typer.Exit(code=1)
 
-    # Parse port list
+    # Parse port list: explicit --ports wins over --profile.
     port_list: List[int] = SMART_HOME_PORTS
+    if profile:
+        try:
+            port_list = get_profile_ports(profile)
+        except KeyError:
+            console.print(
+                f"[bold red]Ошибка:[/bold red] неизвестный профиль '{profile}'. "
+                f"Доступны: {', '.join(profile_names())}."
+            )
+            raise typer.Exit(code=1)
     if ports:
         try:
             port_list = [int(p.strip()) for p in ports.split(",") if p.strip()]
@@ -268,13 +293,13 @@ def audit_cmd(
 
     for p in open_ports:
         # Check TLS on SSL-capable ports
-        if p.port in (443, 8443, 8883) or "ssl" in p.service_name.lower():
+        if p.port in TLS_PORTS or "ssl" in p.service_name.lower():
             tls_res, tls_vulns = asyncio.run(analyzer.inspect_tls(ip, p.port))
             tls_results.append(tls_res)
             all_vulns.extend(tls_vulns)
 
         # Check HTTP Security Headers
-        if p.port in (80, 8080, 5000, 443, 8443) or "http" in p.service_name.lower():
+        if p.port in HTTP_PORTS or "http" in p.service_name.lower():
             http_res, http_vulns = asyncio.run(analyzer.inspect_http_headers(ip, p.port))
             http_results.append(http_res)
             all_vulns.extend(http_vulns)

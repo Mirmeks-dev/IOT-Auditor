@@ -16,7 +16,8 @@ def test_analyze_ports_matching(mock_open_ports):
     assert "IOT-PORT-1883" in vuln_ids
 
     # Check banner signature detection (GoAhead in mock_open_ports)
-    assert any("GOAHEAD" in v.id for v in vulns)
+    goahead_vuln = next(v for v in vulns if "GOAHEAD" in v.id)
+    assert goahead_vuln.remediation_id == "REM-PATCH-FIRMWARE"
 
     # Check severity
     telnet_vuln = next(v for v in vulns if v.id == "IOT-PORT-23")

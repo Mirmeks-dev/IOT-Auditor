@@ -1,10 +1,11 @@
 {
-  "version": "1.0.0",
-  "updated_at": "2026-11-20",
-  "description": "База знаний типовых рисков, небезопасных протоколов и сигнатур сервисов IoT-устройств",
+  "version": "1.1.0",
+  "updated_at": "2026-11-29",
+  "description": "База знаний типовых рисков, небезопасных протоколов и сигнатур сервисов IoT-устройств. Файл можно редактировать вручную.",
   "risky_ports": {
     "21": {
       "service": "FTP",
+      "category": "Файлы",
       "severity": "HIGH",
       "cvss": 7.5,
       "title": "Незащищенная служба передачи файлов (FTP)",
@@ -13,6 +14,7 @@
     },
     "23": {
       "service": "Telnet",
+      "category": "Удаленный доступ",
       "severity": "CRITICAL",
       "cvss": 9.8,
       "title": "Критически небезопасный удаленный доступ (Telnet)",
@@ -21,30 +23,151 @@
     },
     "53": {
       "service": "DNS",
+      "category": "Сеть",
       "severity": "LOW",
       "cvss": 3.5,
       "title": "Открытый локальный DNS-сервис",
       "description": "На устройстве открыт DNS-порт. Если устройство выполняет роль DNS-релея без должной фильтрации, возможны атаки DNS Cache Poisoning или DNS Rebinding на IoT-устройства.",
       "remediation_id": "REM-DNS-HARDENING"
     },
+    "69": {
+      "service": "TFTP",
+      "category": "Файлы",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый TFTP-сервер без аутентификации",
+      "description": "TFTP не требует аутентификации и часто используется для загрузки прошивок и конфигураций сетевого оборудования. Открытый сервер позволяет прочитать или заменить файлы устройства. Стандартно TFTP работает по UDP; запись также покрывает TCP-проверку порта 69.",
+      "remediation_id": "REM-TFTP-DISABLE"
+    },
     "80": {
       "service": "HTTP",
+      "category": "Веб-интерфейс",
       "severity": "MEDIUM",
       "cvss": 5.3,
       "title": "Незашифрованная веб-панель управления (HTTP)",
       "description": "Веб-интерфейс устройства работает по незашифрованному протоколу HTTP (порт 80). Сессионные cookie, токены и пароли передаются в открытом виде и могут быть перехвачены в домашней Wi-Fi сети.",
       "remediation_id": "REM-HTTP-TLS"
     },
+    "111": {
+      "service": "rpcbind",
+      "category": "Сеть",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Открытый RPC portmapper",
+      "description": "Порт 111 позволяет перечислять зарегистрированные RPC-службы (NFS, mountd) и используется для разведки перед атакой на NAS или домашний сервер. Отключите rpcbind, если NFS не используется.",
+      "remediation_id": "REM-RPC-HARDEN"
+    },
+    "135": {
+      "service": "MS RPC",
+      "category": "Сеть",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Открытый MS RPC (Windows / Samba)",
+      "description": "Порт 135 раскрывает интерфейсы RPC и часто используется для разведки и эксплуатации уязвимостей Windows/Samba в локальной сети. Не публикуйте его за пределы доверенного сегмента.",
+      "remediation_id": "REM-RPC-HARDEN"
+    },
+    "139": {
+      "service": "NetBIOS",
+      "category": "Файлы",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытая служба NetBIOS (SMB)",
+      "description": "NetBIOS/SMB на порту 139 используется для доступа к файловым ресурсам и принтерам. Устаревшие версии SMB уязвимы к атакам типа EternalBlue и WannaCry; отключите NetBIOS и используйте SMBv3 с подписью.",
+      "remediation_id": "REM-SMB-DISABLE"
+    },
+    "161": {
+      "service": "SNMP",
+      "category": "Сеть",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый SNMP-сервис",
+      "description": "SNMP раскрывает модель устройства, прошивку, интерфейсы и иногда учетные данные. Заводские community-строки (public/private) позволяют читать и изменять конфигурацию. Стандартно SNMP работает по UDP/161; запись также покрывает TCP-проверку порта 161.",
+      "remediation_id": "REM-SNMP-HARDEN"
+    },
+    "445": {
+      "service": "SMB",
+      "category": "Файлы",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Открытый файловый доступ SMB",
+      "description": "Порт 445 предоставляет общий доступ к файлам и принтерам. Слабые пароли, анонимный доступ и устаревший SMBv1 позволяют злоумышленнику получить доступ к данным NAS или архиву камер.",
+      "remediation_id": "REM-SMB-DISABLE"
+    },
+    "512": {
+      "service": "rexec",
+      "category": "Удаленный доступ",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Устаревшая служба rexec с открытым текстом",
+      "description": "rexec передает учетные данные и команды без шифрования и часто доверяет хостам по IP-адресу. Отключите r-службы и используйте SSH.",
+      "remediation_id": "REM-RSERVICES-DISABLE"
+    },
+    "513": {
+      "service": "rlogin",
+      "category": "Удаленный доступ",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Устаревшая служба rlogin с открытым текстом",
+      "description": "rlogin позволяет входить на устройство по доверию к IP или .rhosts без надежной аутентификации. Трафик и пароли не шифруются.",
+      "remediation_id": "REM-RSERVICES-DISABLE"
+    },
+    "514": {
+      "service": "rsh",
+      "category": "Удаленный доступ",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Устаревшая служба rsh с открытым текстом",
+      "description": "rsh выполняет команды на удаленном узле без шифрования и современной аутентификации. Замените ее на SSH и отключите демоны rsh.",
+      "remediation_id": "REM-RSERVICES-DISABLE"
+    },
     "554": {
       "service": "RTSP",
+      "category": "Видеопоток",
       "severity": "HIGH",
       "cvss": 8.2,
       "title": "Открытый медиапоток RTSP (IP-камера / Домофон)",
       "description": "Обнаружен открытый порт RTSP, используемый для трансляции аудио/видео. Во многих умных камерах RTSP-поток не требует авторизации или использует базовую авторизацию в открытом виде, что позволяет посторонним просматривать видео.",
       "remediation_id": "REM-RTSP-SECURE"
     },
+    "631": {
+      "service": "IPP",
+      "category": "Печать",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Открытый интерфейс печати IPP",
+      "description": "IPP позволяет отправлять задания и читать сведения о принтере. Открытый порт в IoT-сегменте раскрывает модель, расходники и очередь печати; ограничьте доступ доверенными хостами.",
+      "remediation_id": "REM-IPP-HARDEN"
+    },
+    "873": {
+      "service": "rsync",
+      "category": "Файлы",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый rsync-сервер",
+      "description": "Модули rsync без пароля позволяют скачать или перезаписать файлы резервных копий на NAS. Ограничьте список модулей и используйте SSH-туннель.",
+      "remediation_id": "REM-RSYNC-DISABLE"
+    },
+    "1080": {
+      "service": "SOCKS",
+      "category": "Прокси",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый SOCKS-прокси",
+      "description": "Открытый SOCKS-прокси позволяет злоумышленнику использовать устройство для обхода сетевых ограничений и маскировки трафика. Отключите прокси или включите аутентификацию.",
+      "remediation_id": "REM-SOCKS-DISABLE"
+    },
+    "1880": {
+      "service": "Node-RED",
+      "category": "Умный дом",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "title": "Панель автоматизации Node-RED",
+      "description": "Node-RED часто запускается без аутентификации и позволяет редактировать потоки автоматизации, выполнять команды и обращаться к устройствам умного дома. Включите adminAuth и HTTPS.",
+      "remediation_id": "REM-NODE-RED-AUTH"
+    },
     "1883": {
       "service": "MQTT",
+      "category": "Умный дом",
       "severity": "HIGH",
       "cvss": 7.5,
       "title": "Незащищенный брокер сообщений MQTT без TLS",
@@ -53,22 +176,115 @@
     },
     "1900": {
       "service": "UPnP / SSDP",
+      "category": "Умный дом",
       "severity": "HIGH",
       "cvss": 7.8,
       "title": "Открытая служба UPnP (Universal Plug and Play)",
-      "description": "Служба UPnP позволяет устройствам автоматически пробрасывать порты на роутере во внешнюю сеть Интернет (NAT traversal), что часто приводит к случайному открытию закрытых камер и сервисов всему миру.",
+      "description": "Служба UPnP позволяет устройствам автоматически пробрасывать порты на роутере во внешнюю сеть Интернет (NAT traversal), что часто приводит к случайному открытию закрытых камер и сервисов всему миру. SSDP обычно работает по UDP; запись также покрывает TCP-порт 1900.",
       "remediation_id": "REM-UPNP-DISABLE"
+    },
+    "1935": {
+      "service": "RTMP",
+      "category": "Видеопоток",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "title": "Открытый RTMP-видеопоток",
+      "description": "RTMP используется камерами и медиасерверами для публикации видео. Поток без авторизации раскрывает изображение с камеры; ограничьте публикацию и используйте RTMPS.",
+      "remediation_id": "REM-RTMP-SECURE"
+    },
+    "2049": {
+      "service": "NFS",
+      "category": "Файлы",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый экспорт NFS",
+      "description": "NFS-экспорты без ограничения по IP позволяют смонтировать файловые ресурсы NAS и прочитать резервные копии. Настройте экспорт только для доверенных хостов и используйте Kerberos/NFSv4.",
+      "remediation_id": "REM-NFS-DISABLE"
+    },
+    "2323": {
+      "service": "Telnet (alt)",
+      "category": "Удаленный доступ",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Telnet на нестандартном порту 2323",
+      "description": "Порт 2323 часто используется производителями камер и роутеров как альтернативный Telnet. Передача пароля в открытом виде делает устройство легкой целью для ботнетов Mirai.",
+      "remediation_id": "REM-TELNET-DISABLE"
+    },
+    "2375": {
+      "service": "Docker API",
+      "category": "Контейнеры",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Открытый Docker API без TLS",
+      "description": "Docker API на порту 2375 не требует аутентификации и позволяет запускать контейнеры с монтированием корневой файловой системы хоста. Это фактически удаленное выполнение команд с правами root.",
+      "remediation_id": "REM-DOCKER-API"
+    },
+    "2376": {
+      "service": "Docker API TLS",
+      "category": "Контейнеры",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Docker API с TLS на порту 2376",
+      "description": "TLS-порт Docker API защищает трафик, но при слабом или самоподписанном сертификате и широком доступе остается риском компрометации хоста. Ограничьте доступ и используйте клиентские сертификаты.",
+      "remediation_id": "REM-DOCKER-API"
+    },
+    "3000": {
+      "service": "Grafana",
+      "category": "Мониторинг",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Открытая панель Grafana",
+      "description": "Grafana раскрывает дашборды и метрики домашней инфраструктуры. Старые версии содержат уязвимости обхода аутентификации; включите сильный пароль, HTTPS и ограничьте доступ.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    "3306": {
+      "service": "MySQL",
+      "category": "Базы данных",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытая база данных MySQL",
+      "description": "MySQL, доступный из локальной сети, позволяет перебирать учетные записи и читать данные приложений умного дома. Привяжите сервис к localhost или ограничьте доступ межсетевым экраном.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
+    "3389": {
+      "service": "RDP",
+      "category": "Удаленный доступ",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Открытый удаленный рабочий стол RDP",
+      "description": "RDP часто подвергается перебору паролей и атакам типа BlueKeep. Не публикуйте порт в IoT-сегменте; используйте VPN, NLA и сильные пароли.",
+      "remediation_id": "REM-RDP-HARDEN"
     },
     "5000": {
       "service": "UPnP / Dev Server",
+      "category": "Веб-интерфейс",
       "severity": "MEDIUM",
       "cvss": 5.0,
       "title": "Открытый веб-сервис или интерфейс отладки (Port 5000)",
       "description": "Порт 5000 часто используется встроенными UPnP-серверами, панелями NAS (Synology) или тестовыми Flask/Node.js серверами без аутентификации.",
       "remediation_id": "REM-DEV-PORT"
     },
+    "5060": {
+      "service": "SIP",
+      "category": "IP-телефония",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый SIP-сервер",
+      "description": "SIP используется IP-домофонами и телефонией. Без TLS и аутентификации возможны подслушивание, подмена вызова и мошенничество с междугородними звонками.",
+      "remediation_id": "REM-SIP-TLS"
+    },
+    "5432": {
+      "service": "PostgreSQL",
+      "category": "Базы данных",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытая база данных PostgreSQL",
+      "description": "PostgreSQL с доступом из сети раскрывает базы данных умного дома и допускает перебор учетных записей. Ограничьте pg_hba.conf и привязку к localhost.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
     "5555": {
       "service": "ADB",
+      "category": "Отладка",
       "severity": "CRITICAL",
       "cvss": 9.8,
       "title": "Открытый порт отладки Android Debug Bridge (ADB)",
@@ -77,30 +293,259 @@
     },
     "5683": {
       "service": "CoAP",
+      "category": "Умный дом",
       "severity": "MEDIUM",
       "cvss": 5.5,
       "title": "Служба CoAP без шифрования DTLS",
-      "description": "Constrained Application Protocol (CoAP) на порту 5683 работает поверх незашифрованного UDP, что делает IoT-устройство уязвимым к подмене команд и атакам амплификации.",
+      "description": "Constrained Application Protocol (CoAP) на порту 5683 работает поверх незашифрованного UDP, что делает IoT-устройство уязвимым к подмене команд и атакам амплификации. Запись также покрывает TCP-порт 5683.",
       "remediation_id": "REM-COAP-DTLS"
+    },
+    "5900": {
+      "service": "VNC",
+      "category": "Удаленный доступ",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Открытый VNC-сервер",
+      "description": "VNC часто работает без пароля или с коротким паролем и не шифрует сессию. Злоумышленник в локальной сети может получить полный графический доступ к устройству.",
+      "remediation_id": "REM-VNC-DISABLE"
+    },
+    "5984": {
+      "service": "CouchDB",
+      "category": "Базы данных",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытая база CouchDB",
+      "description": "CouchDB в режиме Admin Party не требует аутентификации и позволяет читать и изменять базы. Настройте администратора и ограничьте порт localhost.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
+    "6053": {
+      "service": "ESPHome API",
+      "category": "Умный дом",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "title": "Открытый ESPHome Native API",
+      "description": "ESPHome API по умолчанию не шифруется и не требует пароля. Любой узел сети может управлять реле, датчиками и прошивкой ESP-устройства. Включите encryption key и изолируйте IoT-сеть.",
+      "remediation_id": "REM-ESPHOME-ISOLATE"
+    },
+    "6379": {
+      "service": "Redis",
+      "category": "Базы данных",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "title": "Открытый Redis без аутентификации",
+      "description": "Redis без пароля позволяет читать и перезаписывать данные, а через CONFIG SET — записывать файлы и выполнять команды на хосте. Закройте порт и включите requirepass/ACL.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
+    "6443": {
+      "service": "Kubernetes API",
+      "category": "Контейнеры",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Открытый Kubernetes API",
+      "description": "API-сервер Kubernetes предоставляет управление кластером. Анонимный доступ или слабые токены позволяют запускать поды и получить доступ к секретам домашней инфраструктуры.",
+      "remediation_id": "REM-K8S-API"
     },
     "6668": {
       "service": "Tuya Local",
+      "category": "Умный дом",
       "severity": "MEDIUM",
       "cvss": 5.0,
       "title": "Локальный интерфейс устройств Tuya / Smart Life",
       "description": "Обнаружен открытый порт локального протокола Tuya. При использовании устаревших версий протокола 3.1 ключ шифрования локального обмена (localKey) может быть скомпрометирован.",
       "remediation_id": "REM-TUYA-ISOLATION"
     },
+    "8000": {
+      "service": "Hikvision SDK",
+      "category": "Видеонаблюдение",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Фирменный SDK-порт Hikvision",
+      "description": "Порт 8000 используется протоколом Hikvision для SDK/ISAPI. Устаревшие прошивки содержат уязвимости авторизации и переполнения буфера; обновите прошивку и изолируйте камеры.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
     "8080": {
       "service": "HTTP-Proxy / Alt-HTTP",
+      "category": "Веб-интерфейс",
       "severity": "MEDIUM",
       "cvss": 5.3,
       "title": "Альтернативный незашифрованный веб-интерфейс (Port 8080)",
       "description": "Веб-интерфейс или API устройства работает без SSL/TLS шифрования на альтернативном порту 8080.",
       "remediation_id": "REM-HTTP-TLS"
     },
+    "8081": {
+      "service": "HTTP Alt",
+      "category": "Веб-интерфейс",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Незашифрованный веб-интерфейс на порту 8081",
+      "description": "Веб-панель или API на порту 8081 передает cookie и пароли без TLS. Включите HTTPS и перенаправление с HTTP.",
+      "remediation_id": "REM-HTTP-TLS"
+    },
+    "8083": {
+      "service": "MQTT over WebSocket",
+      "category": "Умный дом",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "MQTT WebSocket без TLS",
+      "description": "MQTT через WebSocket на порту 8083 передает телеметрию и команды умного дома в открытом виде. Используйте WSS (порт 8084) и аутентификацию брокера.",
+      "remediation_id": "REM-MQTT-TLS"
+    },
+    "8086": {
+      "service": "InfluxDB",
+      "category": "Базы данных",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытая база InfluxDB",
+      "description": "InfluxDB хранит метрики датчиков и часто доступна без аутентификации. Закройте порт, включите аутентификацию и TLS.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
+    "8123": {
+      "service": "Home Assistant",
+      "category": "Умный дом",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "title": "Открытая панель Home Assistant",
+      "description": "Home Assistant управляет устройствами и хранит токены интеграций. Панель без HTTPS, двухфакторной аутентификации или со слабым паролем дает полный контроль над домом.",
+      "remediation_id": "REM-HOME-ASSISTANT-AUTH"
+    },
+    "8554": {
+      "service": "RTSP (alt)",
+      "category": "Видеопоток",
+      "severity": "HIGH",
+      "cvss": 8.2,
+      "title": "RTSP-поток на альтернативном порту 8554",
+      "description": "Дополнительный RTSP-порт часто используется камерами и NVR. Поток без авторизации раскрывает видео и аудио; включите Digest-аутентификацию и RTSPS.",
+      "remediation_id": "REM-RTSP-SECURE"
+    },
+    "8888": {
+      "service": "HTTP Alt",
+      "category": "Веб-интерфейс",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Незашифрованный веб-интерфейс на порту 8888",
+      "description": "Порт 8888 часто используется панелями камер, NAS и прокси. Без TLS учетные данные передаются открыто.",
+      "remediation_id": "REM-HTTP-TLS"
+    },
+    "9000": {
+      "service": "Portainer / Web UI",
+      "category": "Администрирование",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Панель управления контейнерами или NAS",
+      "description": "Порт 9000 часто занят Portainer, Synology DSM или другой панелью администрирования. Слабый пароль дает контроль над контейнерами и файлами.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    "9090": {
+      "service": "Prometheus",
+      "category": "Мониторинг",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Открытый Prometheus",
+      "description": "Prometheus раскрывает метрики и цели мониторинга, включая имена хостов и внутренние адреса. Ограничьте доступ и включите аутентификацию через reverse-proxy.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    "9100": {
+      "service": "JetDirect",
+      "category": "Печать",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Открытый порт печати JetDirect",
+      "description": "RAW-печать на порту 9100 позволяет отправлять задания без аутентификации и может раскрыть содержимое документов. Ограничьте доступ к принтеру.",
+      "remediation_id": "REM-IPP-HARDEN"
+    },
+    "9200": {
+      "service": "Elasticsearch",
+      "category": "Базы данных",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый Elasticsearch",
+      "description": "Elasticsearch без аутентификации раскрывает индексы с логами и телеметрией. Закройте порт, включите security и TLS.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
+    "9443": {
+      "service": "Portainer HTTPS",
+      "category": "Администрирование",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Панель Portainer с самоподписанным TLS",
+      "description": "HTTPS-панель Portainer на 9443 защищает трафик, но самоподписанный сертификат и слабый пароль остаются риском. Ограничьте доступ и обновите Portainer.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    "9999": {
+      "service": "TP-Link Kasa",
+      "category": "Умный дом",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "title": "Локальный протокол TP-Link Kasa",
+      "description": "Устройства Kasa/Tapo принимают команды по локальному протоколу без надежной аутентификации. Изолируйте умные розетки и лампы в отдельный VLAN.",
+      "remediation_id": "REM-KASA-ISOLATE"
+    },
+    "10000": {
+      "service": "Webmin",
+      "category": "Администрирование",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Панель администрирования Webmin",
+      "description": "Webmin дает полный контроль над Linux-хостом. Устаревшие версии содержат RCE (CVE-2019-15107); обновите Webmin и ограничьте доступ.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    "11211": {
+      "service": "Memcached",
+      "category": "Базы данных",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытый Memcached",
+      "description": "Memcached не имеет аутентификации и может раскрывать кэш сессий. Также используется для amplification-атак. Закройте порт и привяжите к localhost.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
+    "27017": {
+      "service": "MongoDB",
+      "category": "Базы данных",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "title": "Открытая база MongoDB",
+      "description": "MongoDB без авторизации позволяет читать и изменять базы. Включайте авторизацию, TLS и привязку к localhost.",
+      "remediation_id": "REM-DB-EXPOSURE"
+    },
+    "32400": {
+      "service": "Plex",
+      "category": "Медиа",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "title": "Медиасервер Plex",
+      "description": "Plex раскрывает библиотеку и интерфейс управления. Проверьте аутентификацию, обновления и не публикуйте порт в интернет без необходимости.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    "34567": {
+      "service": "XMEye",
+      "category": "Видеонаблюдение",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Фирменный порт XMEye / Xiongmai",
+      "description": "Порт 34567 используется камерами Xiongmai/XMEye. Устройства известны заводскими паролями и уязвимостями удаленного доступа; обновите прошивку или замените камеру.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    "37777": {
+      "service": "Dahua",
+      "category": "Видеонаблюдение",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "title": "Фирменный порт Dahua",
+      "description": "Порт 37777 используется клиентами и NVR Dahua. Устаревшие прошивки содержат уязвимости авторизации; обновите ПО и изолируйте камеры.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    "49152": {
+      "service": "UPnP",
+      "category": "Умный дом",
+      "severity": "HIGH",
+      "cvss": 7.8,
+      "title": "UPnP-описание устройства на порту 49152",
+      "description": "Порт 49152 часто используется UPnP-устройствами для HTTP-описания. UPnP позволяет автоматически открывать порты на роутере и подвержен атакам SSDP-амплификации.",
+      "remediation_id": "REM-UPNP-DISABLE"
+    },
     "55443": {
       "service": "Xiaomi Yeelight Local",
+      "category": "Умное освещение",
       "severity": "MEDIUM",
       "cvss": 5.0,
       "title": "Режим локального управления лампами Xiaomi Yeelight",
@@ -114,42 +559,520 @@
       "title": "Устаревший и уязвимый веб-сервер Boa",
       "severity": "HIGH",
       "cvss": 7.5,
-      "description": "Сервер Boa заброшен разработчиками и содержит множество известных уязвимостей переполнения буфера и обхода каталогов (Directory Traversal)."
+      "description": "Сервер Boa заброшен разработчиками и содержит множество известных уязвимостей переполнения буфера и обхода каталогов (Directory Traversal).",
+      "remediation_id": "REM-PATCH-FIRMWARE"
     },
     {
       "pattern": "goahead",
       "title": "Встроенный веб-сервер GoAhead",
       "severity": "HIGH",
       "cvss": 8.1,
-      "description": "Встроенные веб-серверы GoAhead часто фигурируют в уязвимостях удаленного исполнения кода (RCE, например CVE-2017-17562) из-за некорректной обработки переменных CGI."
+      "description": "Встроенные веб-серверы GoAhead часто фигурируют в уязвимостях удаленного исполнения кода (RCE, например CVE-2017-17562) из-за некорректной обработки переменных CGI.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
     },
     {
       "pattern": "dropbear",
       "title": "Dropbear SSH сервер",
       "severity": "LOW",
       "cvss": 3.0,
-      "description": "Обнаружен облегченный SSH-демон Dropbear. Рекомендуется проверить актуальность версии прошивки."
+      "description": "Обнаружен облегченный SSH-демон Dropbear. Рекомендуется проверить актуальность версии прошивки.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
     },
     {
       "pattern": "busybox",
       "title": "Окружение BusyBox / Встроенный Linux",
       "severity": "MEDIUM",
       "cvss": 5.0,
-      "description": "Устройство работает под управлением урезанного дистрибутива BusyBox. Обратите внимание на доступность встроенных сервисов (telnetd, httpd)."
+      "description": "Устройство работает под управлением урезанного дистрибутива BusyBox. Обратите внимание на доступность встроенных сервисов (telnetd, httpd).",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "lighttpd",
+      "title": "Встроенный веб-сервер lighttpd",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "lighttpd часто используется в NAS и IoT-устройствах. Проверьте версию и отключите лишние модули и каталоги.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "mini_httpd",
+      "title": "Мини-веб-сервер mini_httpd",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "mini_httpd распространен во встроенных прошивках. Убедитесь, что каталоги и CGI-скрипты недоступны без авторизации.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "thttpd",
+      "title": "Встроенный веб-сервер thttpd",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "thttpd встречается в камерах и NAS. Проверьте актуальность прошивки и ограничьте доступ к административным страницам.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "alphapd",
+      "title": "Веб-сервер AlphaPD (D-Link / камеры)",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "AlphaPD используется в камерах и роутерах D-Link. Устаревшие версии содержат уязвимости обхода аутентификации и выполнения команд.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "uc-httpd",
+      "title": "Веб-сервер uc-httpd (Xiongmai / XMEye)",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "uc-httpd характерен для камер Xiongmai/XMEye. Прошивки содержат заводские учетные записи и уязвимости удаленного доступа.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    {
+      "pattern": "rompager",
+      "title": "Уязвимый веб-сервер RomPager",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "description": "RomPager подвержен уязвимости Misfortune Cookie (CVE-2014-9222), позволяющей подделать сессию администратора. Обновите прошивку или замените устройство.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "miniupnpd",
+      "title": "UPnP-демон MiniUPnPd",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "MiniUPnPd автоматически открывает порты на роутере. Устаревшие версии уязвимы к переполнению буфера и атакам SSDP-амплификации.",
+      "remediation_id": "REM-UPNP-DISABLE"
+    },
+    {
+      "pattern": "dnsmasq",
+      "title": "DNS/DHCP-сервер dnsmasq",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "dnsmasq обслуживает DNS и DHCP в роутерах и IoT-шлюзах. Проверьте версию: известны уязвимости DNS Cache Poisoning и переполнения буфера.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "mosquitto",
+      "title": "MQTT-брокер Mosquitto",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "Обнаружен брокер Mosquitto. Проверьте, отключен ли анонимный доступ и включен ли TLS на порту 8883.",
+      "remediation_id": "REM-MQTT-TLS"
+    },
+    {
+      "pattern": "emqx",
+      "title": "MQTT-брокер EMQX",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "Обнаружен брокер EMQX. Проверьте аутентификацию, ACL и TLS-слушатель.",
+      "remediation_id": "REM-MQTT-TLS"
+    },
+    {
+      "pattern": "node-red",
+      "title": "Платформа автоматизации Node-RED",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "Node-RED без adminAuth позволяет изменять потоки и выполнять команды на хосте. Включите аутентификацию и HTTPS.",
+      "remediation_id": "REM-NODE-RED-AUTH"
+    },
+    {
+      "pattern": "home assistant",
+      "title": "Платформа Home Assistant",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "Обнаружена панель Home Assistant. Проверьте HTTPS, двухфакторную аутентификацию и срок действия токенов интеграций.",
+      "remediation_id": "REM-HOME-ASSISTANT-AUTH"
+    },
+    {
+      "pattern": "tasmota",
+      "title": "Прошивка Tasmota",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Tasmota-устройства часто управляются по HTTP без пароля. Включите WebPassword и изолируйте устройство в IoT-VLAN.",
+      "remediation_id": "REM-ESPHOME-ISOLATE"
+    },
+    {
+      "pattern": "esphome",
+      "title": "Прошивка ESPHome",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "ESPHome-устройства могут принимать команды без шифрования. Включите encryption key для Native API и ограничьте сетевой доступ.",
+      "remediation_id": "REM-ESPHOME-ISOLATE"
+    },
+    {
+      "pattern": "shelly",
+      "title": "Устройство Shelly",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Shelly. Проверьте пароль веб-интерфейса, актуальность прошивки и изоляцию в IoT-сети.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "tuya",
+      "title": "Устройство Tuya / Smart Life",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен локальный протокол Tuya. Устаревшие версии протокола раскрывают localKey; изолируйте устройство и обновите прошивку.",
+      "remediation_id": "REM-TUYA-ISOLATION"
+    },
+    {
+      "pattern": "yeelight",
+      "title": "Лампа Xiaomi Yeelight",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Включен режим LAN Control Yeelight. Команды передаются в открытом виде; отключите режим, если он не нужен.",
+      "remediation_id": "REM-YEELIGHT-ISOLATE"
     },
     {
       "pattern": "hikvision",
       "title": "Сетевая камера Hikvision / OEM",
       "severity": "MEDIUM",
       "cvss": 6.5,
-      "description": "Обнаружена веб-служба IP-камеры. Обязательно проверьте наличие обновлений прошивки для предотвращения эксплуатации уязвимостей авторизации."
+      "description": "Обнаружена веб-служба IP-камеры. Обязательно проверьте наличие обновлений прошивки для предотвращения эксплуатации уязвимостей авторизации.",
+      "remediation_id": "REM-CAMERA-SDK"
     },
     {
       "pattern": "dahua",
       "title": "Сетевая камера Dahua / OEM",
       "severity": "MEDIUM",
       "cvss": 6.5,
-      "description": "Обнаружена веб-служба Dahua. Убедитесь в смене заводских учетных данных и актуальности версии ПО."
+      "description": "Обнаружена веб-служба Dahua. Убедитесь в смене заводских учетных данных и актуальности версии ПО.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    {
+      "pattern": "reolink",
+      "title": "Сетевая камера Reolink",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "Обнаружена камера Reolink. Смените заводской пароль, обновите прошивку и отключите облачный доступ, если он не нужен.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    {
+      "pattern": "amcrest",
+      "title": "Сетевая камера Amcrest",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "Обнаружена камера Amcrest. Проверьте прошивку и учетные данные, ограничьте доступ к веб-интерфейсу.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    {
+      "pattern": "foscam",
+      "title": "Сетевая камера Foscam",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "Камеры Foscam известны заводскими паролями и уязвимостями. Обновите прошивку, смените пароль и изолируйте камеру.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    {
+      "pattern": "axis",
+      "title": "Сетевая камера Axis",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "Обнаружена камера Axis. Проверьте версию AXIS OS и отключите неиспользуемые службы.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "uniview",
+      "title": "Сетевая камера Uniview",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "Обнаружена камера Uniview. Смените заводские учетные данные и обновите прошивку.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    {
+      "pattern": "xiongmai",
+      "title": "Камера Xiongmai / XMEye",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "description": "Устройства Xiongmai известны бэкдорами и заводскими паролями. Обновите прошивку или замените камеру, изолируйте ее от интернета.",
+      "remediation_id": "REM-CAMERA-SDK"
+    },
+    {
+      "pattern": "wyze",
+      "title": "Камера Wyze",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Wyze. Проверьте прошивку и настройки локального доступа.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "eufy",
+      "title": "Камера Eufy",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Eufy. Проверьте прошивку, локальное хранилище и настройки приватности.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "arlo",
+      "title": "Камера Arlo",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Arlo. Проверьте прошивку и двухфакторную аутентификацию облачной учетной записи.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "nest labs",
+      "title": "Устройство Google Nest",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Nest. Проверьте прошивку и настройки приватности камеры.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "roku",
+      "title": "Медиаприставка Roku",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Roku. Проверьте режим разработчика и отключите неиспользуемые сетевые функции.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "sonos",
+      "title": "Аудиосистема Sonos",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружена акустика Sonos. Проверьте актуальность прошивки и изоляцию в отдельном VLAN.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "plex",
+      "title": "Медиасервер Plex",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "Обнаружен Plex. Проверьте аутентификацию, обновления и не публикуйте сервер в интернет без необходимости.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    {
+      "pattern": "jellyfin",
+      "title": "Медиасервер Jellyfin",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен Jellyfin. Проверьте пароль администратора, HTTPS и обновления.",
+      "remediation_id": "REM-ADMIN-PANEL"
+    },
+    {
+      "pattern": "synology",
+      "title": "NAS Synology (DSM)",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "Обнаружена панель Synology DSM. Включите двухфакторную аутентификацию, обновления и отключите неиспользуемые пакеты.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "qnap",
+      "title": "NAS QNAP (QTS)",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "description": "QNAP NAS часто атакуют программы-вымогатели (Qlocker, DeadBolt). Обновите QTS, отключите UPnP и доступ из интернета.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "unifi",
+      "title": "Контроллер Ubiquiti UniFi",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "Обнаружен UniFi-контроллер. Проверьте версию, пароль администратора и доступ к порталу управления.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "openwrt",
+      "title": "Роутер OpenWrt",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "Обнаружен OpenWrt. Проверьте версию, отключите LuCI из WAN и смените пароль root.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "dd-wrt",
+      "title": "Роутер DD-WRT",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "Обнаружен DD-WRT. Проверьте версию прошивки, отключите удаленное администрирование и Telnet.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "mikrotik",
+      "title": "Роутер MikroTik",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "Обнаружен MikroTik. Проверьте RouterOS, отключите неиспользуемые службы и ограничьте Winbox/API по адресам.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "routeros",
+      "title": "RouterOS (MikroTik)",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "description": "Обнаружен RouterOS. Проверьте версию, правила firewall и доступ к Winbox/API.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "fritz!box",
+      "title": "Роутер AVM FRITZ!Box",
+      "severity": "LOW",
+      "cvss": 3.7,
+      "description": "Обнаружен FRITZ!Box. Проверьте версию FRITZ!OS, отключите удаленный доступ и UPnP, если они не нужны.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "philips hue",
+      "title": "Мост Philips Hue",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен мост Philips Hue. Проверьте прошивку и не публикуйте локальный API в интернет.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "signify",
+      "title": "Устройство Signify / Philips Hue",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Signify. Проверьте прошивку и сетевую изоляцию.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "lifx",
+      "title": "Лампа LIFX",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружена лампа LIFX. Проверьте прошивку и изоляцию в IoT-сети.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "nanoleaf",
+      "title": "Панель Nanoleaf",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Nanoleaf. Проверьте прошивку и локальный API.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "govee",
+      "title": "Устройство Govee",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Govee. Проверьте прошивку и настройки облачного доступа.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "meross",
+      "title": "Устройство Meross",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Meross. Проверьте прошивку и изоляцию в IoT-сети.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "wemo",
+      "title": "Устройство Belkin Wemo",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Wemo. Проверьте прошивку и локальный API.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "kasa",
+      "title": "Устройство TP-Link Kasa",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Kasa. Локальный протокол не использует надежную аутентификацию; изолируйте розетки и лампы.",
+      "remediation_id": "REM-KASA-ISOLATE"
+    },
+    {
+      "pattern": "tapo",
+      "title": "Устройство TP-Link Tapo",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Tapo. Проверьте прошивку и изоляцию в IoT-сети.",
+      "remediation_id": "REM-KASA-ISOLATE"
+    },
+    {
+      "pattern": "broadlink",
+      "title": "ИК-контроллер Broadlink",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен Broadlink. Проверьте прошивку и локальный API, изолируйте устройство.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "smartthings",
+      "title": "Хаб Samsung SmartThings",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен SmartThings. Проверьте прошивку хаба и учетную запись Samsung.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "hubitat",
+      "title": "Хаб Hubitat",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен Hubitat. Проверьте прошивку, пароль администратора и резервные копии.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "homey",
+      "title": "Хаб Athom Homey",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен Homey. Проверьте прошивку и доступ к локальному API.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "netatmo",
+      "title": "Устройство Netatmo",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Netatmo. Проверьте прошивку и настройки приватности.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "somfy",
+      "title": "Устройство Somfy",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Somfy. Проверьте прошивку и локальный API.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "ecobee",
+      "title": "Термостат ecobee",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен ecobee. Проверьте прошивку, пароль и настройки домашней сети.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "honeywell",
+      "title": "Устройство Honeywell",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Honeywell. Проверьте прошивку и учетные данные.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "tado",
+      "title": "Термостат tado°",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен tado°. Проверьте прошивку и настройки аккаунта.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "daikin",
+      "title": "Кондиционер Daikin",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружен Daikin. Проверьте прошивку, локальный API и изоляцию в IoT-сети.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
+    },
+    {
+      "pattern": "mitsubishi",
+      "title": "Климатическая система Mitsubishi Electric",
+      "severity": "LOW",
+      "cvss": 3.0,
+      "description": "Обнаружено устройство Mitsubishi Electric. Проверьте прошивку и локальный API.",
+      "remediation_id": "REM-PATCH-FIRMWARE"
     }
   ]
 }

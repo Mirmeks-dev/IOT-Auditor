@@ -1,0 +1,574 @@
+{
+  "version": "1.1.0",
+  "updated_at": "2026-11-29",
+  "description": "Профили портов и метаданные сервисов для аудита умного дома. Файл можно редактировать вручную: добавьте порт в profiles и опишите его в services.",
+  "default_profile": "smart_home",
+  "profiles": {
+    "smart_home": {
+      "label": "Стандартный умный дом",
+      "description": "Потребительские IoT-устройства, камеры, хабы, медиацентры, NAS и домашние серверы",
+      "ports": [
+        21, 22, 23, 53, 69, 80, 111, 135, 139, 161, 443, 445, 512, 513, 514,
+        554, 631, 873, 1080, 1880, 1883, 1900, 1935, 2049, 2323,
+        2375, 2376, 3000, 3306, 3389, 5000, 5060, 5061, 5432, 5555,
+        5683, 5900, 5984, 6053, 6379, 6443, 6668, 7000, 8000, 8008,
+        8009, 8080, 8081, 8083, 8086, 8123, 8200, 8443, 8554, 8883,
+        8888, 9000, 9090, 9100, 9200, 9443, 9999, 10000, 11211,
+        27017, 32400, 34567, 37777, 49152, 51826, 51827, 55443
+      ]
+    },
+    "critical": {
+      "label": "Критические сервисы",
+      "description": "Наиболее опасные протоколы удаленного доступа, камеры, MQTT, базы данных и панели администрирования",
+      "ports": [
+        21, 22, 23, 69, 80, 111, 139, 161, 443, 445, 512, 513, 514, 554, 873,
+        1080, 1883, 1900, 2049, 2323, 2375, 2376, 3306, 3389, 5432,
+        5555, 5683, 5900, 5984, 6379, 6443, 6668, 8000, 8080, 8443,
+        8554, 8883, 9000, 9200, 10000, 11211, 27017, 34567, 37777,
+        49152, 55443
+      ]
+    },
+    "cameras": {
+      "label": "IP-камеры и NVR",
+      "description": "Веб-интерфейсы, RTSP/RTMP-потоки и фирменные порты камер Hikvision, Dahua, XMEye и ONVIF",
+      "ports": [80, 443, 554, 1935, 8000, 8080, 8443, 8554, 9000, 34567, 37777, 49152]
+    },
+    "hubs": {
+      "label": "Хабы и умный дом",
+      "description": "MQTT, Home Assistant, Node-RED, ESPHome, Tuya, Yeelight, TP-Link Kasa и HomeKit",
+      "ports": [80, 443, 1880, 1883, 5683, 6053, 6668, 8081, 8083, 8123, 8443, 8883, 9999, 55443]
+    },
+    "media": {
+      "label": "Медиа и ТВ",
+      "description": "RTSP/RTMP, AirPlay, Google Cast, Plex и веб-интерфейсы медиаустройств",
+      "ports": [80, 443, 554, 7000, 8008, 8009, 8080, 8443, 8554, 32400]
+    },
+    "home_server": {
+      "label": "NAS и домашний сервер",
+      "description": "Файловые шары, базы данных, Docker, Kubernetes, Portainer, Grafana, Prometheus и Synology/QNAP",
+      "ports": [
+        21, 22, 69, 80, 139, 161, 443, 445, 873, 2049, 2375, 2376, 3000,
+        3306, 5000, 5432, 5900, 5984, 6379, 6443, 8080, 8086, 8123, 8200,
+        8443, 9000, 9090, 9200, 9443, 10000, 11211, 27017, 32400
+      ]
+    },
+    "network": {
+      "label": "Сеть и роутеры",
+      "description": "Классические сетевые службы: FTP, SSH, Telnet, DNS, RPC, SMB, NFS, VNC, SIP и принтеры",
+      "ports": [
+        21, 22, 23, 53, 69, 80, 111, 135, 139, 161, 443, 445, 512, 513, 514,
+        631, 873, 1080, 2049, 3389, 5060, 5061, 5900, 8080, 8443, 9100
+      ]
+    }
+  },
+  "services": {
+    "21": {
+      "service": "ftp",
+      "protocol": "tcp",
+      "category": "Файлы",
+      "probe": "none",
+      "tls": false
+    },
+    "22": {
+      "service": "ssh",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "23": {
+      "service": "telnet",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "53": {
+      "service": "domain",
+      "protocol": "tcp",
+      "category": "Сеть",
+      "probe": "none",
+      "tls": false
+    },
+    "69": {
+      "service": "tftp",
+      "protocol": "tcp",
+      "category": "Файлы",
+      "probe": "none",
+      "tls": false,
+      "note": "TFTP обычно работает по UDP; TCP-проверка оставлена для совместимости"
+    },
+    "80": {
+      "service": "http",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": false
+    },
+    "111": {
+      "service": "rpcbind",
+      "protocol": "tcp",
+      "category": "Сеть",
+      "probe": "none",
+      "tls": false
+    },
+    "135": {
+      "service": "msrpc",
+      "protocol": "tcp",
+      "category": "Сеть",
+      "probe": "none",
+      "tls": false
+    },
+    "139": {
+      "service": "netbios-ssn",
+      "protocol": "tcp",
+      "category": "Файлы",
+      "probe": "none",
+      "tls": false
+    },
+    "161": {
+      "service": "snmp",
+      "protocol": "tcp",
+      "category": "Сеть",
+      "probe": "none",
+      "tls": false,
+      "note": "SNMP обычно работает по UDP/161; TCP-проверка оставлена для совместимости"
+    },
+    "443": {
+      "service": "https",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": true
+    },
+    "445": {
+      "service": "microsoft-ds",
+      "protocol": "tcp",
+      "category": "Файлы",
+      "probe": "none",
+      "tls": false
+    },
+    "512": {
+      "service": "exec",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "513": {
+      "service": "login",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "514": {
+      "service": "shell",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "554": {
+      "service": "rtsp",
+      "protocol": "tcp",
+      "category": "Видеопоток",
+      "probe": "rtsp",
+      "tls": false
+    },
+    "631": {
+      "service": "ipp",
+      "protocol": "tcp",
+      "category": "Печать",
+      "probe": "http",
+      "tls": false
+    },
+    "873": {
+      "service": "rsync",
+      "protocol": "tcp",
+      "category": "Файлы",
+      "probe": "none",
+      "tls": false
+    },
+    "1080": {
+      "service": "socks",
+      "protocol": "tcp",
+      "category": "Прокси",
+      "probe": "none",
+      "tls": false
+    },
+    "1880": {
+      "service": "node-red",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "http",
+      "tls": false
+    },
+    "1883": {
+      "service": "mqtt",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false
+    },
+    "1900": {
+      "service": "upnp",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false,
+      "note": "SSDP обычно работает по UDP; TCP-проверка оставлена для совместимости"
+    },
+    "1935": {
+      "service": "rtmp",
+      "protocol": "tcp",
+      "category": "Видеопоток",
+      "probe": "none",
+      "tls": false
+    },
+    "2049": {
+      "service": "nfs",
+      "protocol": "tcp",
+      "category": "Файлы",
+      "probe": "none",
+      "tls": false
+    },
+    "2323": {
+      "service": "telnet-alt",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "2375": {
+      "service": "docker",
+      "protocol": "tcp",
+      "category": "Контейнеры",
+      "probe": "http",
+      "tls": false
+    },
+    "2376": {
+      "service": "docker-tls",
+      "protocol": "tcp",
+      "category": "Контейнеры",
+      "probe": "none",
+      "tls": true
+    },
+    "3000": {
+      "service": "grafana",
+      "protocol": "tcp",
+      "category": "Мониторинг",
+      "probe": "http",
+      "tls": false
+    },
+    "3306": {
+      "service": "mysql",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "none",
+      "tls": false
+    },
+    "3389": {
+      "service": "ms-wbt-server",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "5000": {
+      "service": "http-alt",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": false
+    },
+    "5060": {
+      "service": "sip",
+      "protocol": "tcp",
+      "category": "IP-телефония",
+      "probe": "none",
+      "tls": false
+    },
+    "5061": {
+      "service": "sips",
+      "protocol": "tcp",
+      "category": "IP-телефония",
+      "probe": "none",
+      "tls": true
+    },
+    "5432": {
+      "service": "postgresql",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "none",
+      "tls": false
+    },
+    "5555": {
+      "service": "adb",
+      "protocol": "tcp",
+      "category": "Отладка",
+      "probe": "none",
+      "tls": false
+    },
+    "5683": {
+      "service": "coap",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false,
+      "note": "CoAP обычно работает по UDP; TCP-проверка оставлена для совместимости"
+    },
+    "5900": {
+      "service": "vnc",
+      "protocol": "tcp",
+      "category": "Удаленный доступ",
+      "probe": "none",
+      "tls": false
+    },
+    "5984": {
+      "service": "couchdb",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "http",
+      "tls": false
+    },
+    "6053": {
+      "service": "esphome",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false
+    },
+    "6379": {
+      "service": "redis",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "none",
+      "tls": false
+    },
+    "6443": {
+      "service": "kubernetes",
+      "protocol": "tcp",
+      "category": "Контейнеры",
+      "probe": "http",
+      "tls": true
+    },
+    "6668": {
+      "service": "tuya-local",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false
+    },
+    "7000": {
+      "service": "airplay",
+      "protocol": "tcp",
+      "category": "Медиа",
+      "probe": "http",
+      "tls": false
+    },
+    "8000": {
+      "service": "hikvision-sdk",
+      "protocol": "tcp",
+      "category": "Видеонаблюдение",
+      "probe": "none",
+      "tls": false
+    },
+    "8008": {
+      "service": "googlecast",
+      "protocol": "tcp",
+      "category": "Медиа",
+      "probe": "http",
+      "tls": false
+    },
+    "8009": {
+      "service": "googlecast",
+      "protocol": "tcp",
+      "category": "Медиа",
+      "probe": "none",
+      "tls": false
+    },
+    "8080": {
+      "service": "http-proxy",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": false
+    },
+    "8081": {
+      "service": "http-alt",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": false
+    },
+    "8083": {
+      "service": "mqtt-ws",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "http",
+      "tls": false
+    },
+    "8086": {
+      "service": "influxdb",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "http",
+      "tls": false
+    },
+    "8123": {
+      "service": "home-assistant",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "http",
+      "tls": false
+    },
+    "8200": {
+      "service": "vault",
+      "protocol": "tcp",
+      "category": "Секреты",
+      "probe": "http",
+      "tls": false
+    },
+    "8443": {
+      "service": "https-alt",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": true
+    },
+    "8554": {
+      "service": "rtsp-alt",
+      "protocol": "tcp",
+      "category": "Видеопоток",
+      "probe": "rtsp",
+      "tls": false
+    },
+    "8883": {
+      "service": "mqtt-tls",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": true
+    },
+    "8888": {
+      "service": "http-alt",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": false
+    },
+    "9000": {
+      "service": "http-alt",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": false
+    },
+    "9090": {
+      "service": "prometheus",
+      "protocol": "tcp",
+      "category": "Мониторинг",
+      "probe": "http",
+      "tls": false
+    },
+    "9100": {
+      "service": "jetdirect",
+      "protocol": "tcp",
+      "category": "Печать",
+      "probe": "none",
+      "tls": false
+    },
+    "9200": {
+      "service": "elasticsearch",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "http",
+      "tls": false
+    },
+    "9443": {
+      "service": "https-alt",
+      "protocol": "tcp",
+      "category": "Веб-интерфейс",
+      "probe": "http",
+      "tls": true
+    },
+    "9999": {
+      "service": "kasa",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false
+    },
+    "10000": {
+      "service": "webmin",
+      "protocol": "tcp",
+      "category": "Администрирование",
+      "probe": "http",
+      "tls": false
+    },
+    "11211": {
+      "service": "memcached",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "none",
+      "tls": false
+    },
+    "27017": {
+      "service": "mongodb",
+      "protocol": "tcp",
+      "category": "Базы данных",
+      "probe": "none",
+      "tls": false
+    },
+    "32400": {
+      "service": "plex",
+      "protocol": "tcp",
+      "category": "Медиа",
+      "probe": "http",
+      "tls": false
+    },
+    "34567": {
+      "service": "xmeye",
+      "protocol": "tcp",
+      "category": "Видеонаблюдение",
+      "probe": "none",
+      "tls": false
+    },
+    "37777": {
+      "service": "dahua",
+      "protocol": "tcp",
+      "category": "Видеонаблюдение",
+      "probe": "none",
+      "tls": false
+    },
+    "49152": {
+      "service": "upnp",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "http",
+      "tls": false
+    },
+    "51826": {
+      "service": "homekit",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false
+    },
+    "51827": {
+      "service": "homekit",
+      "protocol": "tcp",
+      "category": "Умный дом",
+      "probe": "none",
+      "tls": false
+    },
+    "55443": {
+      "service": "yeelight",
+      "protocol": "tcp",
+      "category": "Умное освещение",
+      "probe": "none",
+      "tls": false
+    }
+  }
+}
